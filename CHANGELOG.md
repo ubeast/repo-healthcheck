@@ -1,5 +1,7 @@
 # Changelog
 
+## 2026-12-22 (old dashboard removed)
+- Removed `--dashboard`, the earlier card page. Why: `--portfolio` replaced it and the user does not use it. The forks-only filter existed only there. Closes #20.
 ## 0.2.0 (2026-12-22)
 - Released. The "Why use it" page is now the web page's front page (`docs/index.html`; `why-use-it.html` forwards to it), and the project description mentions scores and fixes.
 ## 2026-12-22 (link preview)

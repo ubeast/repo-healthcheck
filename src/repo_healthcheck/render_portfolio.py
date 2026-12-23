@@ -83,7 +83,7 @@ UNKNOWN_RULE = IssueRule("", "other", None, P2)
 
 def _primary_owner(results: list[RepoHealth]) -> str:
     """The most-represented owner (same rule as the other renderers; see
-    ``render_dashboard._primary_owner`` for why it is repeated, not shared).
+    ``render_html._primary_owner`` for why it is repeated, not shared).
     """
     counts = Counter(h.repo.owner for h in results)
     return counts.most_common(1)[0][0] if counts else ""

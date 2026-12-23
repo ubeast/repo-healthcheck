@@ -12,7 +12,7 @@ __all__ = ["render"]
 
 
 def _primary_owner(results: list[RepoHealth]) -> str:
-    """The most-represented owner -- see render_dashboard._primary_owner
+    """The most-represented owner -- see render_portfolio._primary_owner
     for why only non-primary-owner repos keep their owner/ prefix here.
     """
     counts = Counter(h.repo.owner for h in results)
