@@ -32,6 +32,8 @@ The user's own full dashboard:
 - `portfolio.html` has no link preview picture.
 
 ## Ideas, not decided
+To discuss for the next version (user): GitLab support. The user also says scoring is not the tool's main
+advantage, so the description and link preview wording need their input.
 Score history over time (recommended first), parallel fetching (80 s down to about 20 s), empty-file checks (empty
 README), Report tab, local-folder comparison, config file with several accounts/providers, one-click fixes that
 write to GitHub (deliberately not built: needs the user's approval of the design).
