@@ -2,8 +2,7 @@
 
 ## Where things stand (2026-12-22)
 **0.2.0 is released** (pull request #23; GitHub, the web page and PyPI checked). 272 tests, ruff and mypy pass.
-The repo stays on the `ubeast` account. Branch `readme-options` (from `main`) holds an unpushed README change
-and these notes. `portfolio-dashboard` is the old, unsquashed history: do not push it.
+The repo stays on the `ubeast` account. Those three options are no longer in the README on GitHub. `portfolio-dashboard` is the old, unsquashed history: do not push it.
 
 The web page, both in `docs/`. Call them by these names (user); neither is a "live demo":
 - **"Why use it" page**, `docs/index.html` (`why-use-it.html` forwards to it): a 13-slide hand-edited
@@ -18,8 +17,8 @@ The user's own full dashboard:
 `repo-healthcheck.toml` (git-ignored) marks `screening-room` and `keyforge-typing-tutor` as apps.
 
 ## Next steps
-1. When the user says: push `readme-options` (pull request, merge). PyPI keeps the 0.2.0 README, which still
-   lists `--invented-private`, `--name-prefix` and `--demo`, until another version is published.
+1. PyPI keeps the 0.2.0 README, which still lists `--invented-private`, `--name-prefix` and `--demo`.
+   **Make no release until the user says.**
 2. The user uploads `docs/images/social-preview.gif` in GitHub under Settings, General, Social preview (the
    current upload is an old AI picture with garbled text).
 
