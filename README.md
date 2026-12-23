@@ -8,7 +8,7 @@
 
 **[Why use it](https://ubeast.github.io/repo-healthcheck/)** (a short click-through) &middot; **[Dashboard page](https://ubeast.github.io/repo-healthcheck/portfolio.html)** (an example of what you get)
 
-One command checks every GitHub repo you can see (and, with `--gitlab`, your GitLab projects),
+One command checks every GitHub repo you can see,
 gives each a score out of 100, and tells you what to fix. It only reads: nothing on GitHub changes.
 
 <img src="https://raw.githubusercontent.com/ubeast/repo-healthcheck/main/docs/images/zoom-cards.png" alt="Repos as cards, each with its picture, score, checks and who is using it" width="820">
@@ -57,7 +57,7 @@ In the terminal and these two, repo names drop the owner for whichever account m
 | README | repo has no `README*` at the root | without one, nobody (including future-you) knows what the repo does or how to run it |
 | CLAUDE.md | repo has no `CLAUDE.md` at the root, **only where Claude worked** (AGENTS.md likewise for other AI tools) | Claude Code has no project context to work from, so it has to re-derive conventions every session |
 | main branch protected | force pushes or branch deletion are allowed on the default branch (see below) | without it, a single bad `push --force` or accidental delete can destroy history with no recovery path |
-| license | no license file, or one GitHub/GitLab can't classify and isn't a recognizable GNU license (see below) | with none, the legal default is "all rights reserved" -- others can't safely reuse or contribute even if that's not what you intended |
+| license | no license file, or one GitHub can't classify and isn't a recognizable GNU license (see below) | with none, the legal default is "all rights reserved" -- others can't safely reuse or contribute even if that's not what you intended |
 | empty | the repo has no files | usually a leftover |
 | extra branches | a branch other than the default has no open pull request | finished or abandoned work piles up |
 | automated jobs | the latest run failed, or GitHub switched a schedule off (GitHub only) | scheduled work stops silently |
@@ -65,7 +65,7 @@ In the terminal and these two, repo names drop the owner for whichever account m
 | topics | no topics are set (**optional**: off until you switch it on in the page's Checks menu; public repos only) | topics are how repos get surfaced in GitHub search and org-wide browsing; with none, the repo is invisible there |
 | .gitignore | repo has no `.gitignore` at the root | without one it's easy to accidentally commit things you don't want in history -- build artifacts, `.venv`, and worse, `.env` files or credentials |
 | tests directory | repo has no `tests/` or `test/` at the root | no place for tests to live signals there likely aren't any, so regressions go uncaught |
-| CI config | repo has no `.github/` at the root (GitLab: no `.gitlab-ci.yml`; forks are exempt) | without CI, tests (if any exist) only run when someone remembers to run them locally |
+| CI config | repo has no `.github/` at the root (forks are exempt) | without CI, tests (if any exist) only run when someone remembers to run them locally |
 | pyproject.toml | **Python repos only** -- none at the root, or it is not valid TOML or lacks the standard `[project]` table with a name and version (Poetry's old layout counts as not usable) | without it there's no standard place for dependencies/tooling config, making the repo harder to set up or package |
 | stale | no push in `--stale-days` days (default 180). Shown as a **review** marker and never scored: an old repo may simply be finished | long-untouched repos tend to have outdated dependencies and are the ones most likely to be forgotten entirely |
 
@@ -82,9 +82,7 @@ solo work, and this tool covers both. Also: GitHub's branch-protection API
 is a **paid-plan feature for private repos** -- it 403s with "Upgrade to
 GitHub Pro" regardless of your token's permissions, so most private repos on
 a free plan will show `?` (unknown) here rather than a real answer. Public
-repos always get a definitive answer. (GitLab has no equivalent paid-plan
-gate, so `?` there means a genuine permission problem, not an expected
-plan restriction.)
+repos always get a definitive answer.
 
 **License detection has one narrow fallback beyond trusting the host's own
 classification.** GitHub sometimes reports a standard, unmodified GNU
@@ -93,10 +91,7 @@ licenses always state their own name in the title ("GNU GENERAL PUBLIC
 LICENSE", etc.), the tool fetches the actual license file text in that case
 and checks for that name, resolving it to `GPL` / `LGPL` / `AGPL` / `GFDL`
 instead of leaving it unrecognized. This is deliberately narrow -- it isn't
-a general license classifier, just a targeted fix for a real, observed gap
-(GitHub's `/license` endpoint resolves the file case-insensitively; GitLab's
-raw-file endpoint needs the exact-cased name, recovered from a root-tree
-lookup done only in this fallback path). Any other unrecognized license
+a general license classifier, just a targeted fix for a real, observed gap. Any other unrecognized license
 still shows as unrecognized, as before.
 
 Archived repos are shown but never flagged.
@@ -164,7 +159,7 @@ AI-assistant signatures and the `HANDOFF.md` verdict.
 - `--refresh-cache` ignores saved answers for one run and saves fresh ones;
   `--no-cache` neither reads nor writes. Deleting the folder is always safe.
 - The cache is outside your projects and readable only by you, because it
-  holds private repo file names and pictures. GitLab results are not cached.
+  holds private repo file names and pictures.
 
 ## Auth
 
@@ -178,32 +173,6 @@ every org you're a member of -- in one call (GitHub's
 `affiliation=owner,collaborator,organization_member` does this natively, no
 per-org looping needed). Pass `--owner NAME` to instead check one specific
 user's/org's public repos.
-
-## GitLab
-
-Pass `--gitlab` to also fetch your GitLab projects, alongside GitHub (not
-instead of it) -- both appear in the same table, tagged `(gitlab)` /
-`&middot; gitlab` in the renderers so they're not mistaken for GitHub repos.
-
-```bash
-$ export GITLAB_TOKEN=glpat-xxx
-$ repo-healthcheck --gitlab
-```
-
-- `--gitlab-owner NAME` -- only that user's public GitLab projects, instead
-  of everything the token can see (tokenless works here, same as `--owner`
-  for GitHub, subject to GitLab's unauthenticated rate limit). GitLab
-  *groups* aren't a supported target, only users.
-- `--gitlab-url URL` -- for a self-managed GitLab instance instead of
-  `gitlab.com`.
-- `--gitlab-token-env NAME` -- if your token isn't in `GITLAB_TOKEN`.
-
-Token scope: `read_api`. Unlike GitHub's `gh auth token` fallback, there's
-no CLI-token fallback for GitLab -- set `GITLAB_TOKEN` directly.
-
-One column is always blank for GitLab rows: `language`, since GitLab's
-project-list endpoint doesn't include it (a per-project call would be
-needed, not worth it for one column).
 
 ## From source
 
