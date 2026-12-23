@@ -1,7 +1,7 @@
 [project]
 name = "repo-healthcheck"
 version = "0.2.0"
-description = "Scores every GitHub repo you can see out of 100 and shows what to fix, as a dashboard or terminal table. Read-only; GitLab optional."
+description = "See what's missing across all your GitHub repos, and fix it with one prompt for your AI assistant."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
