@@ -19,8 +19,7 @@ The user's own full dashboard:
 ## Next steps
 1. PyPI keeps the 0.2.0 README, which still lists `--invented-private`, `--name-prefix` and `--demo`.
    **Make no release until the user says.**
-2. The user uploads `docs/images/social-preview.gif` in GitHub under Settings, General, Social preview (the
-   current upload is an old AI picture with garbled text).
+2. Discuss for the next version: GitLab support.
 
 ## To tidy (ask before deleting)
 - Old local branches. Keep `portfolio-dashboard`: it is the only step-by-step history of the 0.2.0 work.
