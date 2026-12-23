@@ -42,7 +42,7 @@ structure / staleness). See `README.md` for usage and the check list.
 - **License detection has one narrow, deliberately scoped fallback (2026-09,
   fixes issue #1).** GitHub's license detector reports `NOASSERTION` for
   some unmodified, standard-text GNU licenses -- confirmed on
-  `ubeast/dbricks_utils`, whose `LICENSE` is the literal, unedited GPLv3
+  `sample-owner/sample-utils`, whose `LICENSE` is the literal, unedited GPLv3
   text but which GitHub's API classifies as `NOASSERTION`/"Other". Since
   GNU licenses always state their own name in the title, `_detect_license`
   (`github_api.py`, `gitlab_api.py`) fetches the actual file text in that
@@ -142,6 +142,69 @@ structure / staleness). See `README.md` for usage and the check list.
   and the fallback (full name shown) is still correct either way, just not
   maximally compact.
 
+- **Activity** (`github_api.Activity`): branches, pull requests, workflow state
+  and website, up to five more requests per repo. GitHub only; GitLab cards say
+  "not checked". Working alone is deliberately not a problem.
+- **The dashboard is cards**, filtered through its `CHECKS` list. This replaces
+  the table notes above about `grid`/`badge` entries and column sorting.
+
+- **Cache (`cache.py`, 2026-12): only push-derived facts, never live ones.**
+  `github_api.PushData` holds what cannot change without a push (root
+  listing, contributors, license, picture, AI signatures, HANDOFF verdict);
+  it is stored per repo keyed by `pushed_at`, with a 24 h maximum age because
+  the picture uploaded in repo settings can change without a push. `Activity`
+  (PRs, branches, jobs, issues) and branch protection/rulesets are fetched
+  every run on purpose: a cached PR count would show a merged PR as open.
+  When adding a new fetched field, decide which side it belongs to -- if it
+  can change without a push, it goes in `Activity`/live, not `PushData`.
+  Bump `cache.SCHEMA_VERSION` if `PushData`'s stored shape changes. GitLab is
+  not cached. The cache must never be required: any read/write failure is a
+  miss.
+
+- **Scoring lives in `score.py`, separate from `health.py` (2026-12).**
+  `health.py` lists what is missing as sentences; `score.py` turns the same facts
+  into weighted pass / fail / not-applicable checks (`WEIGHTS` sum to 100 -- a
+  test enforces it). The key rule: `None` (can't be judged) is dropped from
+  both earned and possible points, so unknowable things never lower a score.
+  Open issues and PRs are deliberately unscored (activity, not setup quality).
+  Finished and archived repos get no score, matching `health.check`. Percentages
+  round halves **up** (`percent_of`), not with `round()`: Python rounds 52.5 to 52
+  but the page's `Math.round` gives 53, and the two must agree.
+- **The portfolio dashboard has no rules of its own (2026-12).** It began as a
+  static mock-up written by another AI, with its own copy of the weights, a
+  data snapshot, the account name hardcoded, and priorities guessed by searching
+  issue text. `render_portfolio.py` now supplies everything that is a rule or a
+  setting -- weights, grade cutoffs, stale limit, primary owner, and for each
+  repo the pass/fail/n-a result of every scored check and every fix item's
+  urgency (`ISSUE_RULES`). `dashboard.js` only draws and filters; tests fail if it
+  regains a hardcoded account or weight table, or if its check list drifts from
+  `score.CHECK_KEYS`. **If you reword a sentence in `health.check`, update
+  `ISSUE_RULES`** (a test builds a repo that trips every check and fails on any
+  sentence with no rule). Ticking a fix item in the page is a browser-local
+  to-do mark and never moves a score: nothing was fixed on GitHub.
+  The page has its own colour themes; the earlier table and scorecard pages (and
+  the copied `page-templates` look they used) were removed in favour of it.
+
+- **Fixes are prompts, not writes (2026-12).** `fix_links.py` gives each problem a `task` (written once,
+  repo-agnostic), a short `name`, a one-line `target` and sometimes a GitHub link. The page's Fix Planner
+  builds one prompt: each task defined once, each repo listed once. The tool never writes to GitHub; do not add
+  runnable `gh` commands with placeholder values (they would write nonsense). Task text for a new problem goes
+  in `_TASKS` and `NAMES`.
+- **Private repos are not judged on License and Topics** (`score._checks`, `health.check`,
+  `render_portfolio._not_applicable`); keep the three in step. The social-preview check is public non-fork only,
+  unscored, and `None` (unknown) without a token; it is in `PushData` (cache schema 2).
+
+- **Audience numbers are live and never cached (2026-12).** Stars/forks come from the repo list; clones, views,
+  release downloads are extra per-repo requests in `Activity` (owner-only; `None`/empty when
+  GitHub refuses). The page shows *unique* counts only: totals include repeat visits and bots. GitHub keeps 14 days
+  and never says who. Referring sites were tried and removed (always "github.com"). No history is stored yet.
+
+- **2026-12-21 additions.** `package_info.py` reads pyproject and asks PyPI (live, no token, public repos only);
+  `settings.py` reads the git-ignored `repo-healthcheck.toml` (waivers need a reason; kinds app/package).
+  `score.OPTIONAL_WEIGHTS` (topics, social) count only when the page's Checks menu switches them on; "Recent push" has
+  weight 0 (review marker). CI is skipped for forks and locked repos. `fix_links.WHO` says who can finish each fix
+  (every `_TASKS` key needs one); "you" fixes are left out of the copied prompt. Popular files/referrers were removed.
+
 ## Open questions
 
 - **Should "no CI config" also exempt tutorial/demo repos** (e.g. a
@@ -162,6 +225,10 @@ src/repo_healthcheck/
   render_terminal.py   # RepoHealth list -> rich table printed to stdout
   render_html.py       # RepoHealth list -> standalone static HTML string
   render_dashboard.py  # RepoHealth list -> standalone interactive HTML (filter + sort)
+  render_portfolio.py  # RepoHealth list -> portfolio dashboard (overview / repos / fix queue / insights)
+  portfolio_assets/    # that page's template.html, dashboard.css, dashboard.js
+  score.py             # RepoInfo -> 0-100 score, A-F grade, weighted checks
+  fix_links.py         # problem -> task wording for AI prompts + GitHub links (read-only tool)
   cli.py                # typer entry point wiring the above together
 tests/
   test_<module>.py      # one file per src module, no network calls (all mocked)

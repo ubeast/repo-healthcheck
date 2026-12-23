@@ -1,0 +1,30 @@
+# Copy to repo-healthcheck.toml (git-ignored) and edit.
+
+# Exempt one repo from one check. Shown as "waived: <reason>" on the page; counts neither for nor
+# against the score. `check` is one of: readme, license, protected, jobs, tests, ci, gitignore,
+# description, instructions, fresh, branches, topics, social, files.
+[[waive]]
+repo = "your-name/finished-static-site"
+check = "ci"
+reason = "Why this check does not apply to this repo."
+
+# Say what a repo is when GitHub cannot tell: "app" (downloaded or opened, not installed as a
+# library; not expected on PyPI) or "package" (installed with a package manager).
+[[kind]]
+repo = "your-name/desktop-app"
+kind = "app"
+
+# The date you checked a repo's README. Only you can judge it; it counts as "checked" until the next push.
+[[reviewed]]
+repo = "your-name/finished-static-site"
+date = "2026-12-21"
+
+# Which items make a repo "Ready to lock?" (default: all). Choose from: fixes, backlog, pypi, release,
+# social, topics, changelog, handoff, readme.
+[done]
+require = ["fixes", "backlog", "pypi", "release", "social", "topics", "changelog", "handoff", "readme"]
+
+# Mark a repo finished in this dashboard only (nothing changes on GitHub). A reason is required.
+[[finished]]
+repo = "your-name/finished-static-site"
+reason = "done for now"

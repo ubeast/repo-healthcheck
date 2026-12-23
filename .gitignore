@@ -20,6 +20,14 @@ wheels/
 # Generated reports
 *.html
 !docs/**/*.html
+# Page skeletons that ship inside the package are source, not reports.
+!src/repo_healthcheck/**/*.html
 
 # Personal drafts (blog posts, social copy) -- not project content
 drafts/
+
+# Reports and local card pictures; may hold private repo details.
+output/
+
+# Personal settings (names repos); the committed example is repo-healthcheck.example.toml
+repo-healthcheck.toml

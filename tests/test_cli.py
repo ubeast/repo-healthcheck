@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from typer.testing import CliRunner
 
@@ -101,3 +103,14 @@ def test_report_errors_without_gitlab_token(monkeypatch: pytest.MonkeyPatch) -> 
     result = runner.invoke(app, ["--gitlab"])
     assert result.exit_code == 1
     assert "no GitLab token found" in result.output
+
+
+def test_portfolio_option_writes_dashboard(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(github_api, "resolve_token", lambda token_env="GITHUB_TOKEN": "fake-token")
+    monkeypatch.setattr(github_api, "fetch_repos", lambda **kwargs: [_repo()])
+    out = tmp_path / "portfolio.html"
+
+    result = runner.invoke(app, ["--portfolio", str(out)])
+
+    assert result.exit_code == 0
+    assert "Portfolio Health" in out.read_text(encoding="utf-8")

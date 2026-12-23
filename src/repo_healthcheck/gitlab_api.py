@@ -352,6 +352,7 @@ def _to_repo_info(base_url: str, proj: dict[str, Any], headers: dict[str, str]) 
         license=_detect_license(proj, base_url, project_id, default_branch, files, headers),
         has_readme=bool(proj.get("readme_url")) or any(f.startswith("readme") for f in files),
         has_claude_md="claude.md" in files,
+        has_agents_md=bool({"agents.md", "gemini.md"} & files),
         has_src_layout="src" in dirs,
         has_tests_dir="tests" in dirs or "test" in dirs,
         has_gitignore=".gitignore" in files,

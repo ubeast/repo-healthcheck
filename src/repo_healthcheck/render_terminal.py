@@ -55,11 +55,12 @@ def render(results: list[RepoHealth], console: Console | None = None) -> None:
     # report, which has room for it. Repos owned by primary_owner show just
     # their name, not owner/name -- see _primary_owner.
     table.add_column("repo", no_wrap=True, min_width=22, max_width=40)
+    table.add_column("public", justify="center", min_width=6)
+    table.add_column("branches", justify="right", min_width=8)
     table.add_column("readme", justify="center", min_width=6)
     table.add_column("claude.md", justify="center", min_width=9)
     table.add_column("protected", justify="center", min_width=9)
     table.add_column("license", justify="center", min_width=7)
-    table.add_column("contrib", justify="right", min_width=7)
     table.add_column("forks", justify="right", min_width=5)
     table.add_column("desc", justify="center", min_width=4)
     table.add_column("topics", justify="center", min_width=6)
@@ -74,7 +75,7 @@ def render(results: list[RepoHealth], console: Console | None = None) -> None:
             name += f" [dim]({r.platform})[/dim]"
         if r.archived:
             name += " [dim](archived)[/dim]"
-        contributors = "?" if r.contributors is None else str(r.contributors)
+        branches = "?" if r.branches is None else str(r.branches)
         if h.is_healthy:
             issue_text = "[green]ok[/green]"
         else:
@@ -82,11 +83,12 @@ def render(results: list[RepoHealth], console: Console | None = None) -> None:
             issue_text = f"[yellow]{n} issue{'s' if n != 1 else ''}[/yellow]"
         table.add_row(
             name,
+            "yes" if r.visibility == "public" else "no",
+            branches,
             _flag(r.has_readme),
-            _flag(r.has_claude_md),
+            _flag_tri(r.has_claude_md if "Claude" in r.ai_tools else None),
             _flag_tri(r.branch_protected),
             _flag(bool(r.license)),
-            contributors,
             str(r.forks),
             _flag(bool(r.description)),
             _flag(bool(r.topics)),
