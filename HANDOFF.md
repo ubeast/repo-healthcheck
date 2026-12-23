@@ -23,10 +23,9 @@ The user's own full dashboard:
    current upload is an old AI picture with garbled text).
 
 ## To tidy (ask before deleting)
-- Branches: `readme-preview` and `release-0.2.0` on GitHub; old local branches.
-- Unused pictures in `docs/images/`: `page-*.png`, `zoom-jobs.png`, `zoom-license.png`, `table.png`.
-- `output/portfolio-public.html`, `output/demo-sample.html`, `output/portfolio-tested-copy.html`; each
-  `output/card-images/` GIF once its repo is pushed.
+- Old local branches. Keep `portfolio-dashboard`: it is the only step-by-step history of the 0.2.0 work.
+- Each `output/card-images/` GIF once its repo is pushed (the dashboard rebuild still uses them).
+- Keep `docs/images/masthead.png`, `checklist.png`, `table.png` and `logo-512.png`: the PyPI 0.1.0 page loads them.
 
 ## Known problems
 - `portfolio.html` has no link preview picture.
