@@ -46,9 +46,8 @@ GitHub gives visitor, clone and download numbers only to people who can push to 
 
 - `repo-healthcheck` on its own prints a table in the terminal, most issues first.
 - `--html report.html`: a plain static table with every issue written out.
-- `--dashboard report.html`: a simpler interactive page of cards.
 
-In the terminal and these two, repo names drop the owner for whichever account most repos belong to.
+In the terminal and `--html` outputs, repo names drop the owner for whichever account most repos belong to.
 
 ## What it checks
 

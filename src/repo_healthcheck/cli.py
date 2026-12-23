@@ -18,7 +18,6 @@ from repo_healthcheck import (
     github_api,
     gitlab_api,
     health,
-    render_dashboard,
     render_html,
     render_portfolio,
     render_terminal,
@@ -58,10 +57,6 @@ def report(
     ] = "GITLAB_TOKEN",
     html: Annotated[
         Path | None, typer.Option(help="Also write a plain static HTML report to this path.")
-    ] = None,
-    dashboard: Annotated[
-        Path | None,
-        typer.Option(help="Also write an interactive HTML dashboard to this path (filter + multi-column sort)."),
     ] = None,
     portfolio: Annotated[
         Path | None,
@@ -187,11 +182,6 @@ def report(
         page = render_portfolio.render(results, stale_days=stale_days, done_items=done_items).encode("utf-8")
         portfolio.write_bytes(page)
         _err.print(f"[dim]wrote {portfolio}[/dim]")
-
-    if dashboard is not None:
-        page = render_dashboard.render(results).encode("utf-8")  # fail before touching the file
-        dashboard.write_bytes(page)
-        _err.print(f"[dim]wrote {dashboard}[/dim]")
 
 
 def main() -> None:
