@@ -1,7 +1,7 @@
 [project]
 name = "repo-healthcheck"
-version = "0.1.0"
-description = "CLI that consolidates every GitHub (and optionally GitLab) repo you can see into one worst-first health-check report -- README, license, branch protection, CI, tests, staleness, and more -- as a terminal table or an interactive HTML dashboard."
+version = "0.2.0"
+description = "Scores every GitHub repo you can see out of 100 and shows what to fix, as a dashboard or terminal table. Read-only; GitLab optional."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = [
     "typer>=0.12",
     "rich>=13.7",
+    "tomli>=2 ; python_full_version < '3.11'",
 ]
 keywords = ["github", "gitlab", "cli", "repo", "health-check", "devtools"]
 classifiers = [

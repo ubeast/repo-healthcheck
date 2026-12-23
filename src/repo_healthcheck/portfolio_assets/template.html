@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>repo-healthcheck — Portfolio Health</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <span>repo-healthcheck</span>
+      <span class="brand-sub" id="brand-sub"></span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Dashboard views">
+      <button class="nav-tab active" data-view="repos" type="button">Repos <span class="tab-badge" id="nav-repo-count">36</span></button>
+      <button class="nav-tab" data-view="overview" type="button">Dashboard</button>
+      <button class="nav-tab" data-view="queue" type="button">Fix Planner <span class="tab-badge" id="nav-queue-count">0</span></button>
+      <button class="nav-tab" data-view="audience" type="button">Audience</button>
+      <button class="nav-tab" data-view="insights" type="button">Insights</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="search-trigger" id="open-cmd" type="button" aria-label="Quick search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Jump to repo…</span>
+        <span class="kbd">⌘K</span>
+      </button>
+      <button class="icon-btn" id="export-csv" type="button" title="Export filtered repos as CSV">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="btn-label">CSV</span>
+      </button>
+      <details class="checks-menu" id="checks-menu">
+        <summary class="icon-btn" title="Choose which optional checks count">Checks</summary>
+        <div class="checks-panel" id="checks-panel"></div>
+      </details>
+      <label class="theme-select-wrap" title="Choose color theme">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        <select class="theme-select" id="theme-select" aria-label="Color theme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="sepia">Sepia</option>
+          <option value="ocean">Ocean</option>
+          <option value="lagoon">Lagoon</option>
+          <option value="auto">System</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</header>
+
+<div class="sample-banner" id="sample-banner" hidden></div>
+<button type="button" class="back-link" id="back-link" hidden>&larr; Back</button>
+
+<main class="shell">
+  <!-- OVERVIEW VIEW -->
+  <section id="view-overview" class="view">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Portfolio health</h1>
+        <p class="page-sub" id="overview-sub"></p>
+      </div>
+    </div>
+
+    <div class="panel repo-summary" id="dash-summary"></div>
+    <div class="grid kpi-grid" id="kpi-grid"></div>
+
+    <div class="grid two-col">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Most common setup gaps</h2>
+            <span class="panel-meta">Click any check to inspect affected repositories</span>
+          </div>
+          <span class="panel-meta">Weighted by score.py</span>
+        </div>
+        <div class="bar-list" id="gap-bars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Breakdown by owner &amp; visibility</h2>
+            <span class="panel-meta">Average health score (setup quality only)</span>
+          </div>
+        </div>
+        <div id="owner-breakdown"></div>
+      </div>
+    </div>
+
+    <div class="grid two-col-eq">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Lowest-scoring repos</h2>
+            <span class="panel-meta">Setup failures separated from open PRs &amp; issues</span>
+          </div>
+          <button class="text-link" id="see-worst" type="button">View all →</button>
+        </div>
+        <div class="mini-list" id="worst-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Close to an A</h2>
+            <span class="panel-meta">Scoring 70–89. Tests, CI and jobs are real work, not a quick click.</span>
+          </div>
+          <button class="text-link" id="see-quickwins" type="button">View all →</button>
+        </div>
+        <div class="mini-list" id="quickwins-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPOS VIEW -->
+  <section id="view-repos" class="view active">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Repositories</h1>
+        <p class="page-sub">Setup quality score (0–100) is separate from active PR/issue backlog so busy repos aren't flagged as broken.</p>
+      </div>
+      <div class="seg-ctrl" role="group" aria-label="Display layout">
+        <button class="seg-btn" id="mode-matrix" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          Matrix
+        </button>
+        <button class="seg-btn active" id="mode-cards" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Cards
+        </button>
+      </div>
+    </div>
+
+    <div class="panel repo-summary" id="repo-summary"></div>
+    <div class="grade-chips" id="grade-chips"></div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="search-input" id="repo-search" type="search" placeholder="Search name, description, language, issue…">
+      </div>
+      <select class="select-ctrl" id="filter-owner" aria-label="Filter by owner">
+        <option value="all">All owners</option>
+      </select>
+      <select class="select-ctrl" id="filter-vis" aria-label="Filter by visibility">
+        <option value="all">All visibility</option>
+        <option value="public">Public</option>
+        <option value="private">Private</option>
+      </select>
+      <select class="select-ctrl" id="filter-grade" aria-label="Filter by grade">
+        <option value="all">All grades</option>
+        <option value="A">Grade A (90+)</option>
+        <option value="B">Grade B (80–89)</option>
+        <option value="C">Grade C (70–79)</option>
+        <option value="D">Grade D (60–69)</option>
+        <option value="F">Grade F (&lt;60)</option>
+        <option value="finished">Finished / Locked</option>
+        <option value="ready">Ready to lock? (meets your definition of done)</option>
+      </select>
+      <select class="select-ctrl" id="filter-lang" aria-label="Filter by language">
+        <option value="all">All languages</option>
+      </select>
+      <select class="select-ctrl" id="filter-gap" aria-label="Filter by missing check">
+        <option value="all">Any check</option>
+      </select>
+      <select class="select-ctrl" id="filter-has" aria-label="Filter by what the repo has">
+        <option value="all">Any features</option>
+        <option value="demo">Has live demo</option>
+        <option value="pypi">On PyPI (published)</option>
+        <option value="nopypi">Not on PyPI (Python packages)</option>
+        <option value="app">Type: App (not for PyPI)</option>
+        <option value="package">Type: Package</option>
+      </select>
+      <select class="select-ctrl" id="sort-repos" aria-label="Sort repositories">
+        <option value="score_asc">Score: Lowest first</option>
+        <option value="score_desc">Score: Highest first</option>
+        <option value="backlog_desc">Backlog: Most first</option>
+        <option value="stars_desc">Stars: Most first</option>
+        <option value="clones_unique_desc">Cloners (14 days): Most first</option>
+        <option value="views_unique_desc">Visitors (14 days): Most first</option>
+        <option value="pushed_desc">Last push: Newest</option>
+        <option value="pushed_asc">Last push: Oldest</option>
+        <option value="name_asc">Name: A–Z</option>
+      </select>
+      <button class="btn-reset" id="reset-filters" type="button" hidden>Reset</button>
+      <span class="toolbar-meta" id="repos-count"></span>
+    </div>
+
+    <div id="repos-container"></div>
+  </section>
+
+  <!-- FIX QUEUE VIEW -->
+  <section id="view-queue" class="view">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Fix planner</h1>
+        <p class="page-sub">Pick the problems you want fixed, untick any repos to leave out, then copy one prompt to paste into your AI assistant. Nothing is changed on GitHub.</p>
+      </div>
+      <span class="toolbar-meta" id="queue-meta"></span>
+    </div>
+    <div id="queue-container"></div>
+  </section>
+
+  <!-- INSIGHTS VIEW -->
+  <!-- AUDIENCE VIEW -->
+  <section id="view-audience" class="view">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Audience</h1>
+        <p class="page-sub">Who is using your repos. Pick a measure to rank every repo by it. Stars, forks and downloads are all time; clones and views are the last 14 days, because GitHub keeps no more. GitHub never says who, only how many.</p>
+      </div>
+    </div>
+    <div class="grid kpi-grid" id="aud-totals"></div>
+    <div class="seg-ctrl aud-metrics" id="aud-metrics" role="group" aria-label="Rank by"></div>
+    <div class="panel" id="aud-list"></div>
+  </section>
+
+  <section id="view-insights" class="view">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Insights</h1>
+        <p class="page-sub">Health score vs. repository recency, and language completion benchmarks.</p>
+      </div>
+    </div>
+
+    <div class="grid two-col">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Score vs. recency map</h2>
+            <span class="panel-meta">Each dot is one repo. Higher = better score. Further right = longer since its last push. Hover for the name; click to open it.</span>
+          </div>
+          <div style="display:flex;gap:10px;font-size:12px;color:var(--muted);">
+            <span><span class="dot" style="background:var(--accent)"></span> Public</span>
+            <span><span class="dot" style="background:var(--muted)"></span> Private</span>
+          </div>
+        </div>
+        <div class="chart-box" id="scatter-chart"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Health by primary language</h2>
+            <span class="panel-meta">Average score and repository count</span>
+          </div>
+        </div>
+        <div class="bar-list" id="lang-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Check pass-rate matrix</h2>
+          <span class="panel-meta">Percentage of applicable repositories passing each check</span>
+        </div>
+      </div>
+      <div class="table-wrap" style="border:0;box-shadow:none;" id="passrate-table"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Repo Detail Drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Repository details" aria-hidden="true">
+  <div class="drawer-head" id="drawer-head"></div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot" id="drawer-foot"></div>
+</aside>
+
+<!-- Command Palette -->
+<div class="cmd-backdrop" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Jump to repository">
+  <div class="cmd-box">
+    <div class="cmd-input-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="cmd-input" id="cmd-input" type="text" placeholder="Type a repo name, language, or check…" autocomplete="off">
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="cmd-results" id="cmd-results"></div>
+    <div class="cmd-hint">
+      <span>↑↓ navigate</span>
+      <span>↵ open drawer</span>
+      <span>esc close</span>
+    </div>
+  </div>
+</div>
+
+<div class="svg-tooltip" id="svg-tooltip"></div>
+<div class="toast" id="toast"></div>
+
+<script id="repo-data" type="application/json">{{DATA}}</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

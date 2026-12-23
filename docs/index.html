@@ -3,552 +3,376 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>repo-healthcheck</title>
+<title>Why use repo-healthcheck</title>
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png">
-<meta name="description" content="A CLI that audits every GitHub and GitLab repo you own for the things that quietly go wrong — no license, no branch protection, no CI — sorted worst first.">
-<meta property="og:title" content="repo-healthcheck">
-<meta property="og:description" content="A CLI that audits every GitHub and GitLab repo you own for the things that quietly go wrong — sorted worst first.">
-<meta property="og:image" content="images/social-preview.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<meta name="description" content="What every repo should have. See what yours are missing, then fix it with one prompt.">
+<meta property="og:title" content="repo-healthcheck: what every repo should have">
+<meta property="og:image" content="https://ubeast.github.io/repo-healthcheck/images/social-preview.gif">
 <style>
-:root {
-  --paper: #f1f3ee;
-  --surface: #ffffff;
-  --surface-2: #e7ebe1;
-  --ink: #1e2a22;
-  --ink-soft: #55635a;
-  --line: #d9dfd2;
-  --accent: #2b5d6b;
-  --accent-soft: #dce9ea;
-  --good: #2f7a4f;
-  --good-soft: #e3f0e6;
-  --warn: #a8721f;
-  --warn-soft: #f5ead4;
-  --bad: #b23a2e;
-  --bad-soft: #f6e1dd;
-  --shadow: 0 1px 2px rgba(30,42,34,0.06), 0 12px 32px rgba(30,42,34,0.08);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #10140f;
-    --surface: #182019;
-    --surface-2: #1e2720;
-    --ink: #e7ede4;
-    --ink-soft: #a7b4a9;
-    --line: #2b3830;
-    --accent: #86c6d3;
-    --accent-soft: #1d3338;
-    --good: #7dd6a0;
-    --good-soft: #182a1f;
-    --warn: #e0ae5c;
-    --warn-soft: #2e2313;
-    --bad: #e2776a;
-    --bad-soft: #331e1a;
-    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 20px 50px rgba(0,0,0,0.45);
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #10140f;
-  --surface: #182019;
-  --surface-2: #1e2720;
-  --ink: #e7ede4;
-  --ink-soft: #a7b4a9;
-  --line: #2b3830;
-  --accent: #86c6d3;
-  --accent-soft: #1d3338;
-  --good: #7dd6a0;
-  --good-soft: #182a1f;
-  --warn: #e0ae5c;
-  --warn-soft: #2e2313;
-  --bad: #e2776a;
-  --bad-soft: #331e1a;
-  --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 20px 50px rgba(0,0,0,0.45);
-}
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-.wrap { max-width: 920px; margin: 0 auto; padding: 0 1.5rem; }
-.wide { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
-
-h1, h2, h3 { font-family: "Fraunces", Georgia, serif; text-wrap: balance; margin: 0; }
-em { font-style: italic; color: var(--accent); }
-code, .mono { font-family: "IBM Plex Mono", monospace; }
-
-.eyebrow {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 1rem;
-}
-
-/* ---------- Hero ---------- */
-.hero {
-  padding: 5rem 0 4rem;
-  border-bottom: 1px solid var(--line);
-}
-.hero h1 {
-  font-size: clamp(2.4rem, 5.5vw, 4rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.015em;
-  max-width: 14ch;
-}
-.hero-sub {
-  margin: 1.5rem 0 0;
-  font-size: 1.15rem;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  max-width: 56ch;
-}
-.hero-links {
-  margin-top: 2rem;
-  display: flex;
-  gap: 0.9rem;
-  flex-wrap: wrap;
-}
-.btn {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.85rem;
-  padding: 0.7rem 1.2rem;
-  border-radius: 8px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid transparent;
-}
-.btn-primary { background: var(--ink); color: var(--paper); }
-:root:not([data-theme="light"]) .btn-primary,
-:root[data-theme="dark"] .btn-primary { background: var(--accent); color: #0b1210; }
-.btn-ghost { border-color: var(--line); color: var(--ink); }
-.btn-ghost:hover, .btn-primary:hover { opacity: 0.85; }
-
-/* terminal mock */
-.term {
-  margin-top: 3rem;
-  background: #0d1310;
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.06);
-}
-.term-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.7rem 0.9rem;
-  background: #10160f;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.term-dot { width: 9px; height: 9px; border-radius: 50%; background: #3a453d; }
-.term-title {
-  margin-left: 0.5rem;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.72rem;
-  color: #7c8a80;
-}
-.term-body {
-  padding: 1.3rem 1.4rem 1.6rem;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.76rem;
-  line-height: 1.65;
-  color: #cfe0d4;
-  overflow-x: auto;
-  white-space: pre;
-}
-.term-prompt { color: #7dd6a0; }
-.term-dim { color: #63716a; }
-.term-ok { color: #7dd6a0; }
-.term-bad { color: #e2776a; }
-.cursor {
-  display: inline-block;
-  width: 7px;
-  height: 1em;
-  background: #7dd6a0;
-  vertical-align: text-bottom;
-  animation: blink 1s step-start infinite;
-}
-@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
-@keyframes blink { 50% { opacity: 0; } }
-
-/* ---------- generic section rhythm ---------- */
-section { padding: 4rem 0; }
-section.tint { background: var(--surface-2); }
-.section-head { max-width: 62ch; margin-bottom: 2.5rem; }
-.section-head h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; }
-.section-head p { color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; margin: 0.9rem 0 0; }
-
-/* ---------- pain points ---------- */
-.pains {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.pain { background: var(--surface); padding: 1.6rem 1.5rem; }
-.pain-mark {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.72rem;
-  color: var(--bad);
-  background: var(--bad-soft);
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  margin-bottom: 0.9rem;
-}
-.pain h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
-.pain p { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.55; margin: 0; }
-
-/* ---------- showcase ---------- */
-.showcase-item {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 2.2rem;
-  align-items: start;
-  padding: 2.5rem 0;
-}
-.showcase-item + .showcase-item { border-top: 1px solid var(--line); }
-.showcase-num {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-}
-.showcase-item h3 { font-size: 1.3rem; margin: 0.4rem 0 0.6rem; font-weight: 600; }
-.showcase-item p { color: var(--ink-soft); line-height: 1.6; margin: 0; max-width: 40ch; }
-.shot {
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  background: #0d1310;
-}
-.shot img { display: block; width: 100%; height: auto; }
-@media (max-width: 720px) {
-  .showcase-item { grid-template-columns: 1fr; gap: 1rem; }
-}
-
-/* ---------- checklist ---------- */
-.check-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.7rem;
-}
-.check {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.85rem 0.95rem;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.2rem 0.65rem;
-  align-items: start;
-}
-.check-code {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-soft);
-  width: 24px; height: 20px;
-  border-radius: 5px;
-  display: flex; align-items: center; justify-content: center;
-  margin-top: 0.1rem;
-}
-.check-label { font-weight: 600; font-size: 0.88rem; grid-column: 2; }
-.check-crit { grid-column: 2; color: var(--ink-soft); font-size: 0.78rem; margin-top: 0.1rem; line-height: 1.4; }
-
-/* ---------- platform callout ---------- */
-.platforms {
-  display: flex;
-  gap: 1.2rem;
-  flex-wrap: wrap;
-}
-.platform-card {
-  flex: 1 1 240px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 1.6rem 1.5rem;
-}
-.platform-card .mono { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.platform-card p { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.55; margin: 0.6rem 0 0; }
-
-/* ---------- install ---------- */
-.install-block {
-  background: #0d1310;
-  border-radius: 12px;
-  padding: 1.5rem 1.6rem;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.82rem;
-  line-height: 2;
-  color: #cfe0d4;
-  box-shadow: var(--shadow);
-  overflow-x: auto;
-}
-.install-block .term-prompt { margin-right: 0.6rem; }
-.install-note { color: var(--ink-soft); font-size: 0.88rem; margin-top: 1rem; line-height: 1.6; }
-
-/* ---------- closing ---------- */
-.closing {
-  text-align: left;
-  padding: 5rem 0 6rem;
-}
-.closing h2 {
-  font-size: clamp(2rem, 4.5vw, 3rem);
-  font-weight: 600;
-  max-width: 16ch;
-}
-.closing .stat-line {
-  margin-top: 1.2rem;
-  color: var(--ink-soft);
-  font-size: 1.05rem;
-  max-width: 50ch;
-  line-height: 1.6;
-}
-.closing .hero-links { margin-top: 2.2rem; }
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 2rem 0 3rem;
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-}
-footer a { color: var(--accent); }
+/* Brand teal comes from the logo. Stone & Sage in light, Lagoon in dark. */
+:root { --brand:#2b5d6b; --bg:#f1f3ee; --glow:#d6e7e6; --surface:#fff; --line:#d3dbcc; --ink:#14221a; --soft:#4d5b52;
+  --accent:#2b5d6b; --on:#fff; --good:#1f7a4a; --bad:#b23a2e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b262b; --glow:#17474f; --surface:#11353b; --line:#2c6b75; --ink:#f4efdd; --soft:#c5d4cc; --accent:#8fd3df;
+    --on:#06181b; --good:#7dd6a0; --bad:#f08f82; } }
+:root[data-theme="dark"] { --bg:#0b262b; --glow:#17474f; --surface:#11353b; --line:#2c6b75; --ink:#f4efdd; --soft:#c5d4cc; --accent:#8fd3df;
+    --on:#06181b; --good:#7dd6a0; --bad:#f08f82; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:radial-gradient(1100px 600px at 80% -10%, var(--glow), transparent) , var(--bg); color:var(--ink);
+  font-family:system-ui,sans-serif; height:100vh; height:100dvh; display:flex; flex-direction:column; }
+header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1.4rem; }
+.brand { display:flex; align-items:center; gap:.6rem; font-weight:800; font-size:1.1rem; letter-spacing:-.01em; }
+.brand span span { color:var(--accent); }
+.how { font-size:.85rem; color:var(--soft); }
+.tools { display:flex; gap:.6rem; align-items:center; }
+select { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:.55rem .8rem; }
+.bar { height:4px; background:var(--line); } .bar i { display:block; height:100%; background:var(--accent); transition:width .3s; }
+main { flex:1; min-height:0; }
+.slide { display:none; height:100%; overflow-y:auto; padding:1.2rem 5vw; }
+.slide.on { display:flex; flex-direction:column; align-items:center; animation:in .35s ease; }
+.slide > :first-child { margin-top:auto; } .slide > :last-child { margin-bottom:auto; }
+@keyframes in { from { opacity:0; transform:translateY(10px); } }
+@media (prefers-reduced-motion:reduce) { .slide.on { animation:none; } .bar i { transition:none; } }
+h1, h2 { font-family:Georgia,serif; text-align:center; line-height:1.08; text-wrap:balance; }
+h1 { font-size:clamp(2.2rem,6vw,4.6rem); letter-spacing:-.02em; } h2 { font-size:clamp(1.6rem,3.4vw,2.6rem); }
+em { color:var(--accent); }
+.lead { color:var(--soft); font-size:clamp(1rem,1.6vw,1.3rem); line-height:1.5; text-align:center; max-width:46rem; margin:.8rem 0 1.4rem; }
+a, button { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:999px;
+  padding:.6rem 1.15rem; text-decoration:none; cursor:pointer; }
+.lead a, .steps a { background:none; border:0; border-radius:0; padding:0; text-decoration:underline; }
+a:hover, button:hover:not(:disabled) { border-color:var(--accent); }
+.primary { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:700; }
+button:disabled { opacity:.35; cursor:default; }
+.chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on); }
+.chip[aria-pressed="true"]::before { content:"\2713\00a0"; }
+.row { display:flex; flex-wrap:wrap; gap:.7rem; justify-content:center; max-width:56rem; }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:1.1rem 1.3rem;
+  box-shadow:0 20px 50px rgba(0,0,0,.12); }
+.two { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:1.4rem; width:100%; max-width:66rem; align-items:start; }
+.q { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.55rem 0; border-bottom:1px solid var(--line); }
+.q:last-child { border:0; } .q div { display:flex; gap:.4rem; }
+.q button { padding:.35rem .9rem; } .q button[aria-pressed="true"] { background:var(--accent); color:var(--on); border-color:var(--accent); }
+.result { text-align:center; }
+.ring { width:170px; height:170px; border-radius:50%; margin:0 auto .8rem; display:grid; place-items:center;
+  background:conic-gradient(var(--ring,var(--line)) calc(var(--p,0)*1%), var(--line) 0); }
+.ring div { width:138px; height:138px; border-radius:50%; background:var(--surface); display:grid; place-content:center; }
+.ring b { font-size:2.8rem; line-height:1; } .ring small { color:var(--soft); }
+.missed { list-style:none; text-align:left; font-size:.95rem; } .missed li { padding:.3rem 0; color:var(--soft); }
+.missed b { color:var(--bad); }
+.why { color:var(--soft); text-align:center; line-height:1.5; margin:1rem 0; font-size:1.1rem; } .why b { color:var(--accent); }
+.shot { background:none; border:0; padding:0; border-radius:12px; cursor:zoom-in; }
+.shot { width:100%; max-width:62rem; flex:none; }
+.shot img { max-width:100%; max-height:40vh; margin:0 auto; display:block; border-radius:12px; border:1px solid var(--line); }
+.ticks label { display:flex; gap:.6rem; padding:.4rem 0; cursor:pointer; }
+.ticks input { width:1.1rem; height:1.1rem; accent-color:var(--brand); }
+pre { background:#0d1310; color:#d6e8db; padding:1rem 1.2rem; border-radius:12px; line-height:1.6; font-size:.82rem;
+  white-space:pre-wrap; overflow-wrap:anywhere; max-height:42vh; overflow:auto; margin-bottom:.8rem; }
+.trust { align-items:start; display:grid; grid-template-columns:repeat(3,minmax(0,18rem)); gap:1rem; }
+.whys { list-style:none; max-width:46rem; margin-top:1rem; } .whys li { font-size:1rem; margin:.45rem 0; } .whys b { color:var(--accent); }
+.steps { max-width:44rem; margin:1.4rem 0 1.4rem 1.2rem; color:var(--soft); line-height:1.8; font-size:1.05rem; }
+.hint { color:var(--soft); margin:-.6rem 0 1rem; font-size:.95rem; }
+summary { cursor:pointer; list-style:none; } summary::-webkit-details-marker { display:none; }
+summary::after { content:"+"; display:block; color:var(--accent); font-size:1.4rem; margin-top:.4rem; } details[open] summary::after { content:"\2212"; }
+.terms { display:grid; grid-template-columns:repeat(4,minmax(0,14rem)); gap:.8rem; align-items:start; }
+.stack { display:grid; gap:.6rem; align-content:start; }
+.terms summary, .stack summary { display:flex; justify-content:space-between; align-items:center; gap:.8rem; }
+.terms summary::after, .stack summary::after { margin:0; }
+.terms b, .stack b { font-family:Georgia,serif; color:var(--accent); }
+.proof b { display:inline; }
+.proof { line-height:1.5; margin-top:.6rem; padding-top:.6rem; border-top:1px solid var(--line); }
+.proof a { background:none; border:0; border-radius:0; padding:0; text-decoration:underline; }
+.trust > div b, .trust summary b { display:block; font-size:1.4rem; font-family:Georgia,serif; color:var(--accent); margin-bottom:.4rem; }
+.trust p { color:var(--soft); line-height:1.5; }
+nav { display:flex; align-items:center; justify-content:space-between; padding:.7rem 1.4rem; }
+.dots { display:flex; gap:.5rem; } .dots button { width:10px; height:10px; padding:0; background:var(--line); border:0; }
+.dots button[aria-current="step"] { background:var(--accent); width:28px; }
+dialog { margin:auto; border:0; background:none; max-width:96vw; } dialog img { width:96vw; object-fit:contain; max-height:92vh; border-radius:12px; cursor:zoom-out; }
+dialog::backdrop { background:rgba(0,0,0,.8); }
+.two .shot img { max-height:58vh; }
+@media (max-width:820px) { .two, .trust { grid-template-columns:1fr; } .terms { grid-template-columns:repeat(2,minmax(0,1fr)); } .how { display:none; } }
 </style>
 </head>
 <body>
-<div class="wrap hero">
-  <p class="eyebrow"><img src="images/logo-512.png" alt="" width="22" height="22" style="vertical-align:-5px;margin-right:8px;border-radius:6px;">repo-healthcheck &middot; a CLI for people with too many repos</p>
-  <h1>What every repo should have.</h1>
-  <p class="hero-sub">One command looks at every repo you can see &mdash; on GitHub, and now GitLab too &mdash;
-  and tells you, worst first, exactly what's missing: a license, a protected branch, a README,
-  a CI config. The stuff you meant to add and then forgot you didn't.</p>
-  <div class="hero-links">
-    <a class="btn btn-primary" href="https://github.com/ubeast/repo-healthcheck">View on GitHub &rarr;</a>
-    <a class="btn btn-ghost" href="demo.html">Try the interactive demo</a>
-    <a class="btn btn-ghost" href="https://github.com/ubeast/repo-healthcheck#install">Install with uv</a>
-  </div>
+<header>
+  <div class="brand"><img src="images/logo-512.png" alt="" width="34" height="34"><span>repo<span>-healthcheck</span></span></div>
+  <span class="how">Tap the choices. Move with Next or the arrow keys.</span>
+  <div class="tools"><select id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+</header>
+<div class="bar"><i id="bar"></i></div>
+<main>
+<section class="slide">
+  <h1>Finally, <em>understand your GitHub.</em></h1>
+  <p class="lead">You push your code and hope it is fine. This shows you what is fine, what is not, why it matters and what to do next. Tap everything that sounds like you.</p>
+  <div class="row"><button type="button" class="chip" aria-pressed="false" data-pain="0">One bad push could wipe my history</button><button type="button" class="chip" aria-pressed="false" data-pain="1">A public repo has no license</button><button type="button" class="chip" aria-pressed="false" data-pain="2">A job failed and I never noticed</button><button type="button" class="chip" aria-pressed="false" data-pain="3">I have half-finished branches everywhere</button><button type="button" class="chip" aria-pressed="false" data-pain="4">I don't know what to fix first</button><button type="button" class="chip" aria-pressed="false" data-pain="5">I don't know who uses my code</button></div>
+  <ul class="whys" id="whys" aria-live="polite"></ul>
+  <p class="lead" id="tally">&nbsp;</p>
+</section>
 
-  <div class="term">
-    <div class="term-bar">
-      <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-      <span class="term-title">zsh &mdash; repo-healthcheck</span>
-    </div>
-    <div class="term-body" id="termBody"></div>
+<section class="slide">
+  <h2>Git words, in <em>plain English</em></h2>
+  <p class="lead">Never quite sure what these mean? Tap a word.</p>
+  <div class="terms">
+    <details class="panel"><summary><b>Repo</b></summary><p class="proof">A project's folder on GitHub: the files, plus the history of every change.</p></details>
+    <details class="panel"><summary><b>Branch</b></summary><p class="proof">A side copy where you try something. <em>main</em> is the real one.</p></details>
+    <details class="panel"><summary><b>Pull request</b></summary><p class="proof">"Here is my side branch, please add it to main." One left waiting is work not finished.</p></details>
+    <details class="panel"><summary><b>README</b></summary><p class="proof">The front page. It says what the project is and how to run it.</p></details>
+    <details class="panel"><summary><b>License</b></summary><p class="proof">The permission slip. Without one, others may look at your code but not reuse it.</p></details>
+    <details class="panel"><summary><b>Branch protection</b></summary><p class="proof">A lock on main, so one bad command cannot erase its history.</p></details>
+    <details class="panel"><summary><b>CI and jobs</b></summary><p class="proof">GitHub running your tests for you after a push. A failed job means something broke.</p></details>
+    <details class="panel"><summary><b>.gitignore</b></summary><p class="proof">The list of files git must leave alone, such as passwords and junk.</p></details>
   </div>
-</div>
+</section>
 
-<section>
-  <div class="wrap">
-    <div class="section-head">
-      <h2>The gaps you don't find until it's too late.</h2>
-      <p>None of these show up until someone hits them &mdash; usually the day it matters most.</p>
-    </div>
-    <div class="pains">
-      <div class="pain">
-        <span class="pain-mark">no license</span>
-        <h3>The license trap</h3>
-        <p>No <code>LICENSE</code> file means GitHub's legal default is "all rights reserved" &mdash;
-        nobody, including future you, can safely reuse the code. And GitHub's own detector
-        sometimes reports a perfectly real GPL license as <code>NOASSERTION</code>, hiding it entirely.</p>
-      </div>
-      <div class="pain">
-        <span class="pain-mark">not protected</span>
-        <h3>The one bad push</h3>
-        <p>Without branch protection, a single accidental <code>git push --force</code> to
-        <code>main</code> rewrites history with no way back. It happens on side projects
-        precisely because nobody thought a side project needed protecting.</p>
-      </div>
-      <div class="pain">
-        <span class="pain-mark">no CI, no tests</span>
-        <h3>The repo you forgot</h3>
-        <p>Forked eight months ago, still public, still listed under your name. No tests,
-        no CI, no idea if it still runs &mdash; and no way to find that out without opening
-        every repo one at a time.</p>
-      </div>
+<section class="slide">
+  <h2>Score one of your repos</h2>
+  <p class="lead">Think of one repo. Six questions, using the points the tool uses.</p>
+  <div class="two">
+    <div class="panel" id="quiz"></div>
+    <div class="panel result">
+      <div class="ring" id="ring"><div><b id="score">?</b><small id="grade">answer to see</small></div></div>
+      <ul class="missed" id="missed" aria-live="polite"></ul>
+      <p class="lead" id="nudge">&nbsp;</p>
+      <button type="button" id="again">Try again</button>
     </div>
   </div>
 </section>
 
-<section class="tint">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>The product, in three moves.</h2>
-      <p>Run it once. It fetches everything the token can see, checks twelve things per repo,
-      and hands you an interactive report &mdash; not a wall of JSON.</p>
-    </div>
+<section class="slide" id="problems">
+  <h2>Now do that for <em>every</em> repo, at once</h2>
+  <p class="lead">Pick a problem. Click the picture to enlarge it.</p>
+  <div class="row" id="picks"></div>
+  <p class="why" id="why" aria-live="polite"></p>
+  <button type="button" class="shot" aria-label="Enlarge the picture"><img id="shot-img" src="images/zoom-first.png" alt=""></button>
+</section>
 
-    <div class="showcase-item">
-      <div>
-        <div class="showcase-num">01 &mdash; THE SCORECARD</div>
-        <h3>See the damage first</h3>
-        <p>Total repos, how many have at least one gap, the average, and the single
-        most common thing missing across the whole account &mdash; before you scroll to a single row.</p>
-      </div>
-      <div class="shot"><img src="images/masthead.png" alt="Dashboard header showing 12 repos audited, 5 with gaps, 2.8 average gaps per repo, License as the most common gap" loading="lazy"></div>
-    </div>
+<section class="slide">
+  <h2>Every repo on <em>one page</em></h2>
+  <p class="lead">Two ways to look. Click a button to switch, click the picture to enlarge it.</p>
+  <div class="row"><button type="button" class="chip" aria-pressed="true" data-view="cards">Cards: see each project</button><button type="button" class="chip" aria-pressed="false" data-view="matrix">List: compare them all</button></div>
+  <p class="why" id="view-why" aria-live="polite">Each repo gets a card: its picture, score, every check, who is using it and what to fix.</p>
+  <button type="button" class="shot" aria-label="Enlarge the picture"><img id="view-img" src="images/zoom-cards.png" alt="Repos shown as cards with their pictures"></button>
+</section>
 
-    <div class="showcase-item">
-      <div>
-        <div class="showcase-num">02 &mdash; THE STANDARD</div>
-        <h3>Twelve checks, spelled out</h3>
-        <p>Every check gets a two-letter code, a plain-English criterion, and a live
-        missing-count &mdash; so "5/12 missing" always means something specific, never a mystery flag.</p>
-      </div>
-      <div class="shot"><img src="images/checklist.png" alt="Checklist grid showing README, CLAUDE.md, License, Description, Topics, .gitignore, Tests, CI config, Contributors, Active, Branch protected, and pyproject.toml checks with their criteria and missing counts" loading="lazy"></div>
-    </div>
-
-    <div class="showcase-item">
-      <div>
-        <div class="showcase-num">03 &mdash; WORST FIRST</div>
-        <h3>Click to filter, click to sort</h3>
-        <p>Every checklist chip filters the table on click. Every column header sorts,
-        and stacks as a tie-breaker. "Forks only" and a search box come free.</p>
-      </div>
-      <div class="shot"><img src="images/table.png" alt="Interactive repo table sorted worst-first, with filter chips for each check and columns for branch protection, license type, contributors, forks, topics, and last push date" loading="lazy"></div>
-    </div>
-
-    <p style="margin-top: 1rem;"><a class="btn btn-ghost" href="demo.html">Try it yourself, with sample data &rarr;</a></p>
+<section class="slide">
+  <h2>See your work the way <em>visitors</em> do</h2>
+  <p class="lead">A repo is also your shop window. Tap a heading.</p>
+  <div class="two">
+    <div class="stack">
+    <details class="panel" name="group6"><summary><b>The social preview picture</b></summary><p class="proof">The picture people see when your repo's link is shared in a chat or a post. Each card shows your repo's picture, so a missing or dull one stands out. Switch on the social preview check and public repos without an uploaded one lose points.</p></details>
+    <details class="panel" name="group6"><summary><b>The live demo button</b></summary><p class="proof">If your repo lists a website on GitHub, its card gets a <b>Live demo</b> button. One click and you, or a visitor you show it to, see the thing running. It opens in a new tab.</p></details>
+  </div>
+    <button type="button" class="shot" aria-label="Enlarge the picture"><img src="images/zoom-card.png" alt="One repo card with its picture and Live demo button"></button>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <div class="section-head">
-      <h2>What it actually checks</h2>
-      <p>Every standard, in one place &mdash; the same list that drives the checklist chips above.</p>
-    </div>
-    <div class="check-grid">
-      <div class="check"><span class="check-code">RM</span><span class="check-label">README</span><span class="check-crit">exists at the repo root</span></div>
-      <div class="check"><span class="check-code">CM</span><span class="check-label">CLAUDE.md</span><span class="check-crit">project context for Claude Code</span></div>
-      <div class="check"><span class="check-code">LC</span><span class="check-label">License</span><span class="check-crit">detected, or a GNU license found by name</span></div>
-      <div class="check"><span class="check-code">DS</span><span class="check-label">Description</span><span class="check-crit">the About field is filled in</span></div>
-      <div class="check"><span class="check-code">TP</span><span class="check-label">Topics</span><span class="check-crit">at least one topic is set</span></div>
-      <div class="check"><span class="check-code">GI</span><span class="check-label">.gitignore</span><span class="check-crit">exists at the repo root</span></div>
-      <div class="check"><span class="check-code">TS</span><span class="check-label">Tests</span><span class="check-crit"><code>tests/</code> or <code>test/</code> exists</span></div>
-      <div class="check"><span class="check-code">CI</span><span class="check-label">CI config</span><span class="check-crit"><code>.github/</code> or <code>.gitlab-ci.yml</code></span></div>
-      <div class="check"><span class="check-code">CN</span><span class="check-label">Contributors</span><span class="check-crit">someone besides the owner committed</span></div>
-      <div class="check"><span class="check-code">AC</span><span class="check-label">Active</span><span class="check-crit">pushed in the last 180 days</span></div>
-      <div class="check"><span class="check-code">PR</span><span class="check-label">Branch protected</span><span class="check-crit">force-push &amp; deletion disallowed</span></div>
-      <div class="check"><span class="check-code">PY</span><span class="check-label">pyproject.toml</span><span class="check-crit">Python repos only</span></div>
-    </div>
+<section class="slide">
+  <h2>Click any repo for <em>the whole story</em></h2>
+  <p class="lead">A side panel slides open, and your place in the list stays put.</p>
+  <div class="two">
+    <div class="stack">
+    <details class="panel" name="group7"><summary><b>What is it?</b></summary><p class="proof">The description and, if there is a website, the Live demo button.</p></details>
+    <details class="panel" name="group7"><summary><b>Is it safe?</b></summary><p class="proof">License, number of branches, whether jobs pass, whether main is protected, and which AI tools left their mark.</p></details>
+    <details class="panel" name="group7"><summary><b>Does anyone use it?</b></summary><p class="proof">Stars and forks, plus who copied or visited it in the last 14 days. GitHub shows some of this only to people who can push to the repo.</p></details>
+    <details class="panel" name="group7"><summary><b>Is it finished?</b></summary><p class="proof">A &quot;Ready to lock?&quot; checklist: a green tick or what is still missing.</p></details>
+    <details class="panel" name="group7"><summary><b>Where do I go next?</b></summary><p class="proof"><b>Open on GitHub</b> takes you to the repo. <b>Back to list</b> closes the panel.</p></details>
+  </div>
+    <button type="button" class="shot" aria-label="Enlarge the picture"><img src="images/zoom-drawer.png" alt="The side panel for one repo"></button>
   </div>
 </section>
 
-<section class="tint">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>One account moved to GitLab. It doesn't care.</h2>
-      <p>Pass <code>--gitlab</code> and your GitLab projects land in the same table, same
-      worst-first sort, same twelve checks &mdash; tagged so you always know which platform a repo lives on.</p>
-    </div>
-    <div class="platforms">
-      <div class="platform-card">
-        <span class="mono">github</span>
-        <p>Every repo the token can see &mdash; your own, plus every org you belong to &mdash;
-        in one call. <code>--owner NAME</code> narrows to one account's public repos.</p>
-      </div>
-      <div class="platform-card">
-        <span class="mono">gitlab</span>
-        <p>Same twelve checks against GitLab's API &mdash; <code>.gitlab-ci.yml</code> instead
-        of <code>.github/</code>, protected branches via GitLab's own endpoint. Self-managed
-        instances work too, via <code>--gitlab-url</code>.</p>
-      </div>
-    </div>
+<section class="slide">
+  <h2>Don't know how? <em>It tells you.</em></h2>
+  <p class="lead">Every fix in the Fix Planner says who can finish it. Tap one.</p>
+  <div class="trust">
+    <details class="panel"><summary><b>AI does it</b></summary><p class="proof">README, tests, automatic test runs, .gitignore, AI instruction files, failed jobs. You copy one prompt and your AI assistant does the writing.</p></details>
+    <details class="panel"><summary><b>AI drafts, you apply</b></summary><p class="proof">Description, topics, license, social preview picture. The AI prepares it; you choose and put it in place.</p></details>
+    <details class="panel"><summary><b>You do it on GitHub</b></summary><p class="proof">Protecting main, clearing old branches, deciding about a stale or empty repo. The planner gives you the link to the right GitHub page.</p></details>
+  </div>
+  <p class="why">You don't have to know git to start. <b>You only have to choose what to fix.</b></p>
+</section>
+
+<section class="slide">
+  <h2>One click copies the fix</h2>
+  <p class="lead">Tick a problem and watch the prompt being written. In your dashboard one button copies it, ready for your AI assistant. This is a short version.</p>
+  <div class="two">
+    <div class="panel ticks" id="ticks"></div>
+    <div class="panel"><pre id="prompt"></pre></div>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Two minutes to your first report</h2>
-    </div>
-    <div class="install-block">
-<span class="term-prompt">$</span>uv sync
-<span class="term-prompt">$</span>uv run repo-healthcheck --dashboard report.html
-<span class="term-dim"># or, to include GitLab:</span>
-<span class="term-prompt">$</span>export GITLAB_TOKEN=glpat-xxx
-<span class="term-prompt">$</span>uv run repo-healthcheck --gitlab --dashboard report.html</div>
-    <p class="install-note">Reads <code>GITHUB_TOKEN</code> if it's set, otherwise falls back to
-    <code>gh auth token</code> &mdash; if you're already logged in via the <code>gh</code> CLI,
-    there's nothing else to configure. Read-only: it never writes to a repo it audits.</p>
+<section class="slide">
+  <h2>Why you can trust it</h2>
+  <p class="lead">You are pointing it at your own work, so here is what it does and doesn't do.</p>
+  <p class="hint">Tap a heading to read it and check it for yourself.</p>
+  <div class="trust">
+    <details class="panel"><summary><b>Changes nothing</b></summary><p class="proof">It only reads from GitHub. Fixes happen when you, or your AI, make them. Every request it makes asks for information. The code is public, so you can check: it is in <code>github_api.py</code>.</p></details>
+    <details class="panel"><summary><b>Stays with you</b></summary><p class="proof">It runs on your computer and writes a file there. It talks to GitHub about your repos and to PyPI about public package names. To go faster it keeps a cache in <code>~/.cache/repo-healthcheck</code>, which you can delete.</p></details>
+    <details class="panel"><summary><b>Free and open</b></summary><p class="proof">MIT license. Keep it, change it. The license file comes with the code. You can switch optional checks on and write down exceptions.</p></details>
   </div>
 </section>
 
-<div class="wrap closing">
-  <h2>What would <em>yours</em> find?</h2>
-  <p class="stat-line">The account behind these screenshots had twelve repos and five gaps
-  before it ever ran a single fix. Most accounts have more than twelve.</p>
-  <div class="hero-links">
-    <a class="btn btn-primary" href="https://github.com/ubeast/repo-healthcheck">View on GitHub &rarr;</a>
+<section class="slide">
+  <h2>Now get it for <em>your own</em> repos</h2>
+  <p class="lead">What you have seen is a picture of someone's projects. The next step shows yours. Tap each one.</p>
+  <div class="trust">
+    <details class="panel"><summary><b>What it is</b></summary><p class="proof">A small free program. You run it in the Terminal, it reads your repos on GitHub, and it writes one web page about them: your dashboard.</p></details>
+    <details class="panel"><summary><b>Why run it</b></summary><p class="proof">To see your own scores and gaps, private repos included, instead of guessing. The page is a file on your computer, not on anyone's website.</p></details>
+    <details class="panel"><summary><b>How you use it</b></summary><p class="proof">Open the page, click your lowest repo, pick fixes in the Fix Planner, give the prompt to your AI. Run it again and watch the score go up.</p></details>
   </div>
-</div>
+</section>
 
-<footer class="wrap">
-  Built by <a href="https://github.com/ubeast">Michael Schertz</a> &middot;
-  read-only, MIT-licensed, built with <code>uv</code> and <code>typer</code>.
-  &middot; <a href="https://github.com/ubeast/repo-healthcheck">github.com/ubeast/repo-healthcheck</a>
-</footer>
+<section class="slide">
+  <h2>Run it in <em>four lines</em></h2>
+  <p class="lead">These are the lines to paste into the Terminal. <b>Copy commands</b> only saves you typing: nothing runs until you press Return there.</p>
+  <div class="two">
+    <div class="panel">
+      <pre id="commands">git clone https://github.com/ubeast/repo-healthcheck
+cd repo-healthcheck
+uv sync
+uv run repo-healthcheck --portfolio portfolio.html</pre>
+      <div class="row"><button type="button" class="primary" data-copy="commands">Copy commands</button></div>
+    </div>
+    <ol class="steps">
+      <li><b>git clone</b> downloads a copy of the program into a new folder.</li>
+      <li><b>cd</b> goes into that folder.</li>
+      <li><b>uv sync</b> installs what the program needs, inside that folder.</li>
+      <li><b>uv run</b> checks your repos and writes <code>portfolio.html</code>. It can take a minute or two.</li>
+    </ol>
+  </div>
+</section>
 
+<section class="slide">
+  <h2>Before and <em>after</em></h2>
+  <ol class="steps">
+    <li><b>Once only, before you paste:</b> install <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv&nbsp;&#8599;</a> (it runs the program) and the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI&nbsp;&#8599;</a>, then type <code>gh auth login</code> so it can see your repos.</li>
+    <li><b>Paste the four lines</b> into the Terminal and press Return.</li>
+    <li><b>Double-click</b> <code>portfolio.html</code> in the <code>repo-healthcheck</code> folder. That is your dashboard.</li>
+    <li><b>Next time,</b> you need only <code>cd repo-healthcheck</code> and the last line.</li>
+  </ol>
+  <div class="row"><a href="portfolio.html" target="_blank" rel="noopener">Look at an example dashboard&nbsp;&#8599;</a><a href="https://github.com/ubeast/repo-healthcheck" target="_blank" rel="noopener">View the code on GitHub&nbsp;&#8599;</a></div>
+</section>
+</main>
+<nav><button type="button" id="prev">&larr; Previous</button><div class="dots" id="dots"></div><button type="button" id="next">Next &rarr;</button></nav>
+<dialog id="zoom"><img alt="Enlarged screenshot"></dialog>
+<script type="application/json" id="data">{"quiz": [{"key": "readme", "q": "Does it have a README?", "points": 16, "why": "Nobody, including you next year, knows how to run it.", "name": "README.md", "task": "These repos have no README. Read the code, then write a clear README.md at the repo root: what the project does, how to install and run it, a short usage example, and its license if it has one. Describe only what the code really does; do not invent features."}, {"key": "license", "q": "Does it have a license?", "points": 16, "why": "Legally, nobody may reuse your code.", "name": "LICENSE", "task": "These repos have no license. Ask me once which license I want (suggest MIT if I want it permissive), then add a LICENSE file with the correct year and my name, and mention it in the README. Flag any private or internal repo where an open license may not make sense before adding it."}, {"key": "tests", "q": "Does it have tests?", "points": 12, "why": "A change can break it without you knowing.", "name": "Tests", "task": "These repos have no tests. Read the code and write real tests for its main behaviour in a tests/ folder, using the standard test tool for its language. Do not add empty or placeholder tests: each test must check something that could actually fail. If a repo has no runnable code (static HTML, notes), skip it and tell me why. Run the tests and report the result."}, {"key": "ci", "q": "Do the tests run automatically on GitHub?", "points": 11, "why": "Tests only run when you remember.", "name": "CI workflow", "task": "These repos have no CI. Add a GitHub Actions workflow at .github/workflows/ci.yml that installs the project and runs its tests (and linter, if it has one) on every push and pull request. If a repo has no tests, build step or runnable code (static HTML, notes), skip it and tell me why; do not invent a pointless workflow."}, {"key": "protected", "q": "Is the main branch protected?", "points": 10, "why": "One bad force-push can wipe its history.", "name": "Branch protection", "task": "The main branch of each is not protected. Explain, step by step, how to protect it in each repo's GitHub settings (Settings > Branches, or Settings > Rules > Rulesets): require a pull request and block force pushes and deletion. Keep it short and concrete."}, {"key": "gitignore", "q": "Does it have a .gitignore?", "points": 7, "why": "Secrets and junk files get committed by accident.", "name": ".gitignore", "task": "These repos have no .gitignore. Look at the languages and tools each one uses and write a .gitignore that keeps build output, virtual environments, caches, editor files and secrets (.env) out of git."}], "pains": [["One bad push could wipe my history", "Every unprotected main branch is flagged, with a link to the setting.", "zoom-protected.png", "A force-push or a deleted branch can erase your main branch's history. If nobody else has a copy, it is gone."], ["A public repo has no license", "The Fix Planner lists every public repo with no license. (Example data in this picture.)", "zoom-nolicense.png", "With no license the default is \"all rights reserved\": people can read your code but may not reuse it, and many companies won't touch it."], ["A job failed and I never noticed", "The Fix Planner lists every repo with a failing job.", "zoom-jobrow.png", "The build, backup or nightly task you set up has stopped. You think it runs, and find out when you need its result."], ["I have half-finished branches everywhere", "Extra branches with no pull request are listed.", "zoom-branches.png", "Months later you can't tell whether a branch holds unfinished work or is safe to delete, so it stays and the repo gets harder to read."], ["I don't know what to fix first", "Your repos are listed lowest score first, with every check in one row.", "zoom-lowest.png", "With many repos you fix whichever one you happen to open. The riskiest one can sit untouched."], ["I don't know who uses my code", "Repos are ranked by cloners, visitors, downloads, forks or stars.", "zoom-audience.png", "You can't tell which projects people rely on, so a popular one gets no care while you polish one nobody uses."]], "cutoffs": [[90, "A"], [80, "B"], [70, "C"], [60, "D"], [0, "F"]]}</script>
 <script>
-(function() {
-  var lines = [
-    { html: '<span class="term-prompt">$</span> repo-healthcheck --dashboard report.html', pause: 350 },
-    { html: '', pause: 60 },
-    { html: '<span class="term-dim">                    repo-healthcheck -- 12 repos (sample-org)</span>', pause: 40 },
-    { html: '<span class="term-dim">┌──────────────────────┬────────┬───────────┬───────────┬─────────┐</span>', pause: 10 },
-    { html: '<span class="term-dim">│</span> repo                 <span class="term-dim">│</span> readme <span class="term-dim">│</span> claude.md <span class="term-dim">│</span> protected <span class="term-dim">│</span> license <span class="term-dim">│</span>', pause: 20 },
-    { html: '<span class="term-dim">├──────────────────────┼────────┼───────────┼───────────┼─────────┤</span>', pause: 10 },
-    { html: '<span class="term-dim">│</span> legacy-importer      <span class="term-dim">│</span>   <span class="term-bad">✗</span>    <span class="term-dim">│</span>     <span class="term-bad">✗</span>     <span class="term-dim">│</span>     <span class="term-bad">✗</span>     <span class="term-dim">│</span>    <span class="term-bad">✗</span>    <span class="term-dim">│</span>', pause: 30 },
-    { html: '<span class="term-dim">│</span> tutorial-notebook    <span class="term-dim">│</span>   <span class="term-ok">✓</span>    <span class="term-dim">│</span>     <span class="term-bad">✗</span>     <span class="term-dim">│</span>     <span class="term-ok">✓</span>     <span class="term-dim">│</span>    <span class="term-bad">✗</span>    <span class="term-dim">│</span>', pause: 30 },
-    { html: '<span class="term-dim">│</span> gplv3-toolkit        <span class="term-dim">│</span>   <span class="term-ok">✓</span>    <span class="term-dim">│</span>     <span class="term-ok">✓</span>     <span class="term-dim">│</span>     <span class="term-ok">✓</span>     <span class="term-dim">│</span>    <span class="term-ok">✓</span>    <span class="term-dim">│</span>', pause: 30 },
-    { html: '<span class="term-dim">└──────────────────────┴────────┴───────────┴───────────┴─────────┘</span>', pause: 40 },
-    { html: '', pause: 60 },
-    { html: '12 of 12 repos have at least one issue.', pause: 20 },
-    { html: '<span class="term-dim">wrote report.html</span>', pause: 0 }
-  ];
-  var el = document.getElementById('termBody');
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const D = JSON.parse($('data').textContent);
+const slides = [...document.querySelectorAll('.slide')];
+const picked = new Set(), answers = {}, ticked = new Set();
+let at = 0, showing = null;
+const VIEWS = {
+  cards: 'Each repo gets a card: its picture, score, every check, who is using it and what to fix.',
+  matrix: 'One row per repo and one column per check, so a gap jumps out. Click a column heading to sort.'
+};
 
-  function renderAll() {
-    el.innerHTML = lines.map(function(l) { return l.html; }).join('\n');
-  }
+// The choice is kept in this browser; storage can be blocked, and then it simply isn't remembered.
+function setTheme(value) {
+  if (value === 'system') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', value);
+  $('theme').value = value;
+}
+try { setTheme(localStorage.getItem('deck-theme') || 'system'); } catch { setTheme('system'); }
+$('theme').addEventListener('change', e => {
+  setTheme(e.target.value);
+  try { localStorage.setItem('deck-theme', e.target.value); } catch { /* not remembered */ }
+});
 
-  if (reduceMotion) {
-    renderAll();
-    return;
-  }
+function show(n) {
+  at = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('on', i === at));
+  $('bar').style.width = `${(at + 1) / slides.length * 100}%`;
+  $('prev').disabled = at === 0;
+  $('next').disabled = at === slides.length - 1;
+  [...$('dots').children].forEach((d, i) => i === at ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current'));
+  if (slides[at].id === 'problems') drawPicks();
+}
 
-  var i = 0;
-  function next() {
-    if (i >= lines.length) {
-      el.appendChild(document.createElement('span')).outerHTML = '<span class="cursor"></span>';
-      return;
-    }
-    var span = document.createElement('div');
-    span.innerHTML = lines[i].html || '&nbsp;';
-    el.appendChild(span);
-    var pause = lines[i].pause;
-    i++;
-    setTimeout(next, pause);
+// Slide 3: the problems picked on slide 1 (all of them if none were picked).
+function drawPicks() {
+  const list = D.pains.map((p, i) => i).filter(i => !picked.size || picked.has(i));
+  if (!list.includes(showing)) showing = list[0];
+  $('picks').innerHTML = list.map(i =>
+    `<button type="button" class="chip" data-show="${i}" aria-pressed="${i === showing}">${D.pains[i][0]}</button>`).join('');
+  $('shot-img').src = `images/${D.pains[showing][2]}`;
+  $('shot-img').alt = D.pains[showing][1];
+  $('why').innerHTML = `<b>Why it matters:</b> ${D.pains[showing][3]}<br>${D.pains[showing][1]}`;
+}
+
+function drawQuiz() {
+  $('quiz').innerHTML = D.quiz.map(q => `<div class="q"><span>${q.q}</span><div>` +
+    [['yes', 'Yes'], ['no', 'No']].map(([v, t]) =>
+      `<button type="button" data-q="${q.key}" data-a="${v}" aria-pressed="${answers[q.key] === v}">${t}</button>`).join('') +
+    '</div></div>').join('');
+  const done = D.quiz.filter(q => answers[q.key]);
+  const possible = D.quiz.reduce((t, q) => t + q.points, 0);
+  const earned = D.quiz.reduce((t, q) => t + (answers[q.key] === 'yes' ? q.points : 0), 0);
+  const pct = done.length ? Math.round(100 * earned / possible) : null;
+  const grade = pct === null ? '' : D.cutoffs.find(c => pct >= c[0])[1];
+  $('score').textContent = pct === null ? '?' : pct;
+  $('grade').textContent = grade ? `Grade ${grade}` : 'answer to see';
+  $('ring').style.setProperty('--p', pct || 0);
+  $('ring').style.setProperty('--ring', pct >= 80 ? 'var(--good)' : 'var(--bad)');
+  const missed = done.filter(q => answers[q.key] === 'no');
+  $('missed').innerHTML = missed.map(q => `<li><b>${q.name}.</b> ${q.why}</li>`).join('');
+  $('again').hidden = !done.length;
+  $('nudge').textContent = done.length < D.quiz.length ? `${done.length} of ${D.quiz.length} answered. Unanswered counts as No.`
+    : missed.length ? 'That was one repo. What do the others score?' : 'Clean. Do the others score the same?';
+}
+
+function drawTicks() {
+  $('ticks').innerHTML = D.quiz.map(q =>
+    `<label><input type="checkbox" value="${q.key}" ${ticked.has(q.key) ? 'checked' : ''}>${q.name}</label>`).join('');
+  drawPrompt();
+}
+function drawPrompt() {
+  const chosen = D.quiz.filter(q => ticked.has(q.key));
+  $('prompt').textContent = chosen.length
+    ? 'Fix these in the repository I have open. Show me the changes before you commit.\n\n'
+      + chosen.map(q => `- ${q.name}: ${q.task}`).join('\n')
+    : 'Tick a problem to build the prompt.';
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (e.target.closest('dialog')) { $('zoom').close(); return; }
+  if (!b) return;
+  if (b.dataset.pain !== undefined) {
+    const i = Number(b.dataset.pain);
+    picked.has(i) ? picked.delete(i) : picked.add(i);
+    b.setAttribute('aria-pressed', picked.has(i));
+    $('whys').innerHTML = [...picked].sort().map(n => `<li><b>${D.pains[n][0]}.</b> ${D.pains[n][3]}</li>`).join('');
+    $('tally').textContent = picked.size ? `${picked.size} of ${D.pains.length}. The tool shows you which repos.` : '\u00a0';
   }
-  next();
-})();
+  if (b.dataset.go) show(Number(b.dataset.go));
+  if (b.dataset.q) {
+    answers[b.dataset.q] = b.dataset.a;
+    drawQuiz();
+  }
+  if (b.id === 'again') { Object.keys(answers).forEach(k => delete answers[k]); drawQuiz(); }
+  if (b.dataset.show !== undefined) { showing = Number(b.dataset.show); drawPicks(); }
+  if (b.classList.contains('shot')) { $('zoom').querySelector('img').src = b.querySelector('img').src; $('zoom').showModal(); }
+  if (b.dataset.view) {
+    document.querySelectorAll('[data-view]').forEach(v => v.setAttribute('aria-pressed', v === b));
+    $('view-img').src = `images/zoom-${b.dataset.view}.png`;
+    $('view-img').alt = b.textContent;
+    $('view-why').textContent = VIEWS[b.dataset.view];
+  }
+  if (b.dataset.copy) {
+    const label = b.textContent;
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select the text and copy it'; }
+    setTimeout(() => { b.textContent = label; }, 1800);
+  }
+});
+$('ticks').addEventListener('change', e => { e.target.checked ? ticked.add(e.target.value) : ticked.delete(e.target.value); drawPrompt(); });
+$('prev').onclick = () => show(at - 1);
+$('next').onclick = () => show(at + 1);
+addEventListener('keydown', e => { if (!$('zoom').open && e.target !== $('theme')) { if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); } });
+$('dots').innerHTML = slides.map((s, i) => `<button type="button" data-go="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+drawQuiz(); drawTicks();
+// A refresh starts over; an old #slide number left in the address is dropped.
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+show(0);
 </script>
 </body>
 </html>

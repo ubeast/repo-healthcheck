@@ -51,8 +51,15 @@ def test_flags_missing_readme() -> None:
 
 
 def test_flags_missing_claude_md() -> None:
-    result = health.check(_repo(has_claude_md=False), today=date(2024, 2, 1))
-    assert "no CLAUDE.md" in result.issues
+    repo = _repo(has_claude_md=False, ai_tools=["Claude"])
+    assert "no CLAUDE.md (Claude worked on it)" in health.check(repo, today=date(2024, 2, 1)).issues
+
+
+def test_instructions_files_only_matter_where_an_assistant_worked() -> None:
+    nobody = _repo(has_claude_md=False, has_agents_md=False, ai_tools=[])
+    assert health.check(nobody, today=date(2024, 2, 1)).is_healthy
+    gemini = _repo(has_claude_md=False, has_agents_md=False, ai_tools=["Gemini"])
+    assert health.check(gemini, today=date(2024, 2, 1)).issues == ["no AGENTS.md (Gemini worked on it)"]
 
 
 def test_flags_missing_license() -> None:
@@ -60,24 +67,26 @@ def test_flags_missing_license() -> None:
     assert "no license" in result.issues
 
 
-def test_flags_no_external_contributors() -> None:
-    result = health.check(_repo(contributors=1), today=date(2024, 2, 1))
-    assert "no external contributors" in result.issues
+def test_working_alone_is_not_a_problem() -> None:
+    assert health.check(_repo(contributors=1), today=date(2024, 2, 1)).is_healthy
 
 
-def test_forks_are_not_flagged_for_contributors() -> None:
-    result = health.check(_repo(contributors=1, is_fork=True), today=date(2024, 2, 1))
-    assert "no external contributors" not in result.issues
+def test_flags_leftover_branches_failing_jobs_and_empty() -> None:
+    repo = _repo(branches=0, stray_branches=["old"], jobs="off", job_problems=["nightly"])
+    issues = health.check(repo, today=date(2024, 2, 1)).issues
+    assert "empty (no files)" in issues
+    assert "extra branches with no pull request: old" in issues
+    assert "automated jobs switched off or failing: nightly" in issues
+
+
+def test_unchecked_activity_is_not_flagged() -> None:
+    assert health.check(_repo(branches=None, jobs=""), today=date(2024, 2, 1)).is_healthy
 
 
 def test_forks_are_not_flagged_for_missing_ci_config() -> None:
     result = health.check(_repo(has_ci_config=False, is_fork=True), today=date(2024, 2, 1))
     assert "no CI config" not in result.issues
 
-
-def test_unknown_contributor_count_not_flagged() -> None:
-    result = health.check(_repo(contributors=None), today=date(2024, 2, 1))
-    assert "no external contributors" not in result.issues
 
 
 def test_flags_missing_description_and_topics() -> None:
@@ -88,7 +97,8 @@ def test_flags_missing_description_and_topics() -> None:
 
 def test_flags_missing_gitignore_tests_and_ci() -> None:
     result = health.check(
-        _repo(has_gitignore=False, has_tests_dir=False, has_ci_config=False), today=date(2024, 2, 1)
+        _repo(has_gitignore=False, has_tests_dir=False, has_ci_config=False, language="Python"),
+        today=date(2024, 2, 1),
     )
     assert "no .gitignore" in result.issues
     assert "no tests directory" in result.issues
@@ -144,3 +154,36 @@ def test_check_all_sorts_worst_first() -> None:
     results = health.check_all([healthy, unhealthy], today=date(2024, 2, 1))
     assert results[0].repo.full_name == "b/unhealthy"
     assert results[1].repo.full_name == "a/healthy"
+
+
+def test_each_open_pull_request_is_one_thing_to_fix() -> None:
+    result = health.check(_repo(pull_titles=["#1 a", "#2 b"]), today=date(2024, 2, 1))
+    assert result.issue_count == 2
+
+
+def test_flags_public_repo_with_no_social_preview() -> None:
+    assert "no social preview image" in health.check(_repo(social_preview=False), today=date(2024, 2, 1)).issues
+
+
+def test_social_preview_ignored_when_unknown_private_or_fork() -> None:
+    for repo in (_repo(social_preview=None), _repo(social_preview=False, visibility="private"),
+                 _repo(social_preview=False, is_fork=True), _repo(social_preview=True)):
+        assert "no social preview image" not in health.check(repo, today=date(2024, 2, 1)).issues
+
+
+def test_private_repos_are_not_flagged_for_license_or_topics() -> None:
+    issues = health.check(_repo(visibility="private", license="", topics=[]), today=date(2024, 2, 1)).issues
+    assert "no license" not in issues and "no topics" not in issues
+    public = health.check(_repo(visibility="public", license="", topics=[]), today=date(2024, 2, 1)).issues
+    assert "no license" in public and "no topics" in public
+
+
+def test_no_tests_flag_for_pages_only_repos() -> None:
+    for language in ("HTML", "CSS", ""):
+        result = health.check(_repo(has_tests_dir=False, language=language), today=date(2024, 2, 1))
+        assert "no tests directory" not in result.issues
+
+
+def test_marked_finished_in_settings_counts_as_finished() -> None:
+    assert health.finished(_repo(marked_finished="done for now"))
+    assert not health.finished(_repo())

@@ -99,7 +99,7 @@ def render(results: list[RepoHealth]) -> str:
             f'<td><a href="{escape(r.url)}" title="{escape(r.full_name)}">{escape(display_name)}</a>'
             f"{platform_note}{archived_note}</td>"
             f'<td class="center">{_flag(r.has_readme)}</td>'
-            f'<td class="center">{_flag(r.has_claude_md)}</td>'
+            f'<td class="center">{_flag(r.has_claude_md) if "Claude" in r.ai_tools or r.has_claude_md else "&mdash;"}</td>'
             f'<td class="center">{_flag_tri(r.branch_protected)}</td>'
             f'<td class="center">{_flag(bool(r.license))}</td>'
             f'<td class="num">{contributors}</td>'
