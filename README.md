@@ -146,10 +146,6 @@ the repo. No GitHub token is sent, and private repos are never looked up.
 ## Making a page to share
 
 - `--public-only` leaves private repos out entirely; `--also-show owner/name` keeps a chosen one.
-- `--invented-private` adds made-up private repos to show how they look.
-- `--name-prefix TEXT` renames every repo and unlinks the real ones. Account names, descriptions and issue
-  titles stay as they are.
-- `--demo page.html` writes a page from invented repos only, with no network.
 - `--images FOLDER` supplies your own card pictures, named `<repo name>.png`, `.jpg` or `.gif`.
 
 ## Speed and the cache
