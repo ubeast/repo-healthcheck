@@ -33,7 +33,7 @@ The user's own full dashboard:
 
 ## Ideas, not decided
 To discuss for the next version (user): GitLab support. The main feature is the Fix Planner, not the
-score; leave GitLab out of the description. The link preview picture still leads with scoring.
+score; leave GitLab out of the description. The link preview uses the same line as the GitHub description.
 Score history over time (recommended first), parallel fetching (80 s down to about 20 s), empty-file checks (empty
 README), Report tab, local-folder comparison, config file with several accounts/providers, one-click fixes that
 write to GitHub (deliberately not built: needs the user's approval of the design).
